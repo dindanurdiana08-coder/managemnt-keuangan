@@ -1,6 +1,6 @@
 
 // ========================================
-// DyynSmart - PERSONAL FINANCE MANAGEMENT
+// DyynVault - PERSONAL FINANCE MANAGEMENT
 // ========================================
 
 // 1. PENYIMPANAN DATA
@@ -327,8 +327,8 @@ function renderSmartAnalysis() {
 
         message = `
             <div class="insight-item">
-                <strong>✦ Selamat datang di FinSmart!</strong>
-                <p>Mulai tambahkan transaksi agar sistem dapat menganalisis kebiasaan keuanganmu.</p>
+                <strong>✦ Selamat datang di DynnVault!</strong>
+                <p>Mulai tambahkan transaksi agar sistem dapat menganalisis keborosan mu.</p>
             </div>
         `;
 
@@ -715,4 +715,4 @@ document.getElementById("transaction-modal")
 
 updateDashboard();
 
-console.log("FinSmart berhasil dijalankan!");
+console.log("DyynVault berhasil dijalankan!");
