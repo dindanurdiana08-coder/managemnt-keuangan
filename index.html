@@ -481,7 +481,7 @@ function startVoice(){
 function stopVoice(){rec&&rec.stop()}
 function cancelVoice(){cancelled=true;rec&&rec.abort();$("voice-modal").classList.remove("show")}
 
-/* ===== JALAN 30 HARI + TAGIHAN TEMAN + ICON KARTUN - JADI SATU ===== */
+/* ===== JALAN 30 HARI + TAGIHAN TEMAN ===== */
 const loadList=k=>{try{const p=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(p)?p.filter(i=>i&&typeof i.id==="string"&&typeof i.name==="string"&&Number.isFinite(i.amount)&&i.amount>0&&typeof i.date==="string"):[]}catch(e){return[]}};
 let plans=loadList("smartdyn_plans"),debts=loadList("smartdyn_debts"),roadDrawn=false,rt;
 const savePlans=()=>{try{localStorage.setItem("smartdyn_plans",JSON.stringify(plans));localStorage.setItem("smartdyn_debts",JSON.stringify(debts))}catch(e){}};
@@ -489,9 +489,6 @@ const ymd=d=>d.toLocaleDateString("en-CA");
 const dayDiff=s=>Math.round((new Date(s+"T00:00:00")-new Date(ymd(new Date())+"T00:00:00"))/864e5);
 const shortDate=s=>new Date(s+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"});
 const longDate=s=>new Date(s+"T00:00:00").toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"});
-const iconForRoad=(name,isDebt)=>{const n=(name||"").toLowerCase();if(isDebt)return "🧾";if(n.includes("makan"))return "🍔";if(n.includes("jajan"))return "🍟";if(n.includes("netflix")||n.includes("nonton"))return "🎬";if(n.includes("belanja"))return "🛍️";if(n.includes("bensin")||n.includes("transport")||n.includes("ojek"))return "🚌";if(n.includes("nabung"))return "💰";if(n.includes("kos"))return "🏠";return "🎯";};
-const st=document.createElement("style");st.textContent=`.timeline-dot{width:48px !important;height:48px !important;background:white !important;font-size:26px !important;display:flex !important;align-items:center !important;justify-content:center !important;border-radius:50% !important;border:3px solid #E5E7EB !important;}`;document.head.appendChild(st);
-setInterval(()=>{const dots=document.querySelectorAll(".timeline-dot");if(!dots.length)return;dots.forEach((dot,i)=>{if(dot.dataset.hasIcon)return;const all=[...plans.map(p=>({name:p.name,debt:false})),...debts.map(d=>({name:d.name,debt:true}))];const item=all[i]||{name:"",debt:false};dot.innerHTML=iconForRoad(item.name,item.debt);dot.dataset.hasIcon="1";});},500);
 
 function upcoming(){
  const out=[];
