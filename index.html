@@ -145,7 +145,7 @@ form input:focus,form select:focus{border-color:var(--mint)}
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="logo">𝔇<i style="font-style:normal; font-weight:900; font-size:26px;font-family:Arial;">D</i>></i><div>Dyyn<span>Smart</span></div></div>
+ <div class="logo">𝔇<i style="font-style:normal; font-weight:900; font-size:26px;font-family:Arial;">𝔇</i>></i><div>Dyyn<span>Smart</span></div></div>
  <nav>
   <button class="nav-item active" data-page="dashboard"style="background:#0a0a0a; border:1px solid #f5d67b; color:#fff; border-radius:18px;"><span style="background:#000; border:1px solid #f5d67b; color:#f5d67b; border-radius:7px; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 0 15px rgba(4, 90, 84, 0.5);">▦</span>Dashboard</button>
   <button class="nav-item" data-page="transactions" style="background:#0a0a0a; border:1px solid #f5d67b; color:#fff; border-radius:18px;"><span style="background:#000; border:1px solid #f5d67b; color:#f5d67b; border-radius:7px; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 0 15px rgba(4,90,84,0.5);">⇄</span>Transaksi</button>
@@ -369,6 +369,16 @@ function updateCharts(){
   inc.push(mt.filter(t=>t.type==="income").reduce((a,t)=>a+t.amount,0));
   exp.push(mt.filter(t=>t.type==="expense").reduce((a,t)=>a+t.amount,0));
  }
+ const fc=$("financeChart");
+ if(fc){financeChart&&financeChart.destroy();
+  financeChart=new Chart(fc,{type:"bar",data:{labels:months,datasets:[{label:"Pemasukan",data:inc,backgroundColor:"#4DF0C4",borderRadius:6},{label:"Pengeluaran",data:exp,backgroundColor:"#FF7A90",borderRadius:6}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>c.dataset.label+": "+formatRupiah(c.raw)}}},
+  scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:"#1F3562"},ticks:{callback:v=>"Rp"+new Intl.NumberFormat("id-ID",{notation:"compact"}).format(v)}}}}});}
+ const cc=$("categoryChart");
+ if(cc){const c=getCategoryTotals();categoryChart&&categoryChart.destroy();
+  categoryChart=new Chart(cc,{type:"doughnut",data:{labels:c.map(i=>i.category),datasets:[{data:c.map(i=>i.total),backgroundColor:["#4DF0C4","#FF7A90","#F5C26B","#9DB4FF","#C084FC","#F472B6","#34D399"]}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:"64%",plugins:{legend:{position:"bottom",labels:{padding:14,usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:x=>x.label+": "+formatRupiah(x.raw)}}}}});}
+}
  const fc=$("financeChart");
  if(fc){financeChart&&financeChart.destroy();
   financeChart=new Chart(fc,{type:"bar",data:{labels:months,datasets:[{label:"Pemasukan",data:inc,backgroundColor:"#4DF0C4",borderRadius:7,borderSkipped:false},{label:"Pengeluaran",data:exp,backgroundColor:"#FF7A90",borderRadius:7,borderSkipped:false}]},
