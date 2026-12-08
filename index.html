@@ -240,5 +240,22 @@ let rec=null,heard='';function startVoice(){let SR=window.SpeechRecognition||win
 function stopVoice(){rec&&rec.stop()}function cancelVoice(){rec&&rec.abort();$('voice-modal').classList.remove('show')}
 showApp();
 </script>
+  <script>
+// FIX DARURAT - Biar tombol Masuk bisa diklik
+function doLogin(){
+  var u = document.getElementById('userInput').value.trim() || 'Dinda';
+  localStorage.setItem('dyn_user', u);
+  localStorage.setItem('dyn_login','ya');
+  document.getElementById('loginPage').style.display='none';
+  var app = document.getElementById('mainApp');
+  if(app) app.style.display='flex';
+  var title = document.getElementById('page-title');
+  if(title) title.innerText = 'Hi, ' + u + ' 👋';
+  var prof = document.getElementById('profileName');
+  if(prof) prof.innerText = u;
+  var av = document.getElementById('avatarLetter');
+  if(av) av.innerText = u[0].toUpperCase();
+}
+</script>
 </body>
 </html>
