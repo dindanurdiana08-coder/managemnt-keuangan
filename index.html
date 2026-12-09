@@ -317,7 +317,7 @@ html[data-theme=dark] .wtot .wi0{background:#3A2330}
    </div>
   </div>
   <div class="pink"><div class="ph"><div><h3>Tagihan teman</h3><p>Teman yang minjem uang dan perlu ditagih</p></div><button class="btn sm" onclick="openPlan('debt')">+ Teman</button></div><div id="debts"></div></div>
-  <div class="panel"><div class="ph"><div><h3>Jalan 30 Hari Ke Depan</h3><p>Pemasukan (hijau) dan pengeluaran (merah) yang terjadwal</p></div><div class="tr"><button class="link" id="seed" onclick="seedExample()" hidden>Isi contoh</button><button class="btn sm" onclick="openPlan()">+ Jadwal</button></div></div><div class="track"><span class="money" id="trk">💸</span><small id="trk-t"></small></div><div class="road" id="road"></div></div>
+  <div class="panel"><div class="ph"><div><h3>Jalan 30 Hari Ke Depan</h3><p>Pemasukan (hijau) dan pengeluaran (merah) yang terjadwal</p></div><div class="tr"><button class="btn sm" onclick="openPlan()">+ Jadwal</button></div></div><div class="track"><span class="money" id="trk">💸</span><small id="trk-t"></small></div><div class="road" id="road"></div></div>
 
   <div class="grid3">
    <div class="card"><span>Pemasukan <b class="up">↗</b></span><h2 id="c-in">Rp0</h2><small>Total seluruh pemasukan</small></div>
@@ -399,7 +399,7 @@ html[data-theme=dark] .wtot .wi0{background:#3A2330}
     <option>Gaji</option><option>Bonus</option><option>Makanan</option><option>Transportasi</option><option>Belanja</option><option>Tagihan</option><option>Hiburan</option><option>Kesehatan</option><option>Pendidikan</option><option>Lainnya</option>
    </select>
    <label for="transaction-amount">Nominal (Rupiah)</label>
-   <input type="number" id="transaction-amount" placeholder="Contoh: 500000" min="1" step="1" inputmode="numeric" required>
+   <input type="number" id="transaction-amount" placeholder="Masukkan nominal" min="1" step="1" inputmode="numeric" required>
    <input type="file" id="scan-file" accept="image/*" hidden><button type="button" class="btn ghost sm" id="scan-btn" style="margin-top:8px">📷 Scan Struk / Foto Struk</button> <small class="mut" id="scan-st"></small>
    <label for="transaction-wallet">Dompet</label><select id="transaction-wallet"></select>
    <label for="transaction-date">Tanggal</label>
@@ -418,7 +418,7 @@ html[data-theme=dark] .wtot .wi0{background:#3A2330}
    <label for="plan-name" id="plan-name-l">Nama</label>
    <input type="text" id="plan-name" placeholder="Contoh: Netflix" required>
    <label for="plan-amount">Nominal (Rupiah)</label>
-   <input type="number" id="plan-amount" placeholder="Contoh: 85000" min="1" step="1" inputmode="numeric" required>
+   <input type="number" id="plan-amount" placeholder="Masukkan nominal" min="1" step="1" inputmode="numeric" required>
    <label for="plan-date" id="plan-date-l">Tanggal</label>
    <input type="date" id="plan-date" required>
    <label id="plan-rep-l" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="plan-rep" style="width:auto;padding:0"> Ulangi tiap bulan</label>
@@ -438,7 +438,7 @@ html[data-theme=dark] .wtot .wi0{background:#3A2330}
 <div class="ov" id="wv-modal"><div class="sheet"><div class="sh"><div><h2 id="wv-t"></h2><p class="mut" id="wv-b"></p></div><button class="x" onclick="closeOv('wv-modal')" aria-label="Tutup">×</button></div><div id="wv-list"></div></div></div>
 <div class="ov" id="goal-modal"><div class="sheet"><div class="sh"><h2>Target Baru</h2><button class="x" onclick="closeOv('goal-modal')" aria-label="Tutup">×</button></div>
 <form id="goal-form"><label for="gn">Nama Target</label><input id="gn" maxlength="40" required placeholder="Contoh: Beli HP">
-<label for="gt">Target Nominal (Rupiah)</label><input type="number" id="gt" min="1" step="1" inputmode="numeric" required placeholder="Contoh: 3000000">
+<label for="gt">Target Nominal (Rupiah)</label><input type="number" id="gt" min="1" step="1" inputmode="numeric" required placeholder="Masukkan nominal">
 <label for="gw">Dompet Tabungan</label><select id="gw"></select><div class="acts"><button class="btn">Simpan Target</button></div></form></div></div>
 <div class="ov" id="ask-modal"><div class="sheet"><div class="sh"><h2>Tambah Tabungan</h2><button class="x" onclick="closeOv('ask-modal')" aria-label="Tutup">×</button></div>
 <form id="ask-form"><label for="ask-amt">Nominal (Rupiah)</label><input type="number" id="ask-amt" min="1" step="1" inputmode="numeric" required><div class="acts"><button class="btn">Tambah</button></div></form></div></div>
@@ -462,10 +462,11 @@ html[data-theme=dark] .wtot .wi0{background:#3A2330}
 
 <script>
 const $=id=>document.getElementById(id);
+const accountStoreKey=k=>k+"_"+(localStorage.getItem("smartdyn_session")||"guest");
 const KEY="DynSmart_transactions";
 let transactions=[],financeChart=null,categoryChart=null,shownBalance=0;
-try{const p=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(p))transactions=p.filter(i=>i&&typeof i.id==="string"&&typeof i.name==="string"&&["income","expense"].includes(i.type)&&Number.isFinite(i.amount)&&i.amount>0&&typeof i.category==="string"&&typeof i.date==="string")}catch(e){console.error(e)}
-const saveData=()=>{try{localStorage.setItem(KEY,JSON.stringify(transactions))}catch(e){}};
+try{const p=JSON.parse(localStorage.getItem(accountStoreKey(KEY))||"[]");if(Array.isArray(p))transactions=p.filter(i=>i&&typeof i.id==="string"&&typeof i.name==="string"&&["income","expense"].includes(i.type)&&Number.isFinite(i.amount)&&i.amount>0&&typeof i.category==="string"&&typeof i.date==="string")}catch(e){console.error(e)}
+const saveData=()=>{try{localStorage.setItem(accountStoreKey(KEY),JSON.stringify(transactions))}catch(e){}};
 const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
 const fmtRaw=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
 const formatRupiah=n=>S.hide?"Rp ••••••":fmtRaw(n);
@@ -655,9 +656,9 @@ function stopVoice(){rec&&rec.stop()}
 function cancelVoice(){cancelled=true;rec&&rec.abort();$("voice-modal").classList.remove("show")}
 
 /* ===== JALAN 30 HARI + TAGIHAN TEMAN ===== */
-const loadList=k=>{try{const p=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(p)?p.filter(i=>i&&typeof i.id==="string"&&typeof i.name==="string"&&Number.isFinite(i.amount)&&i.amount>0&&typeof i.date==="string"):[]}catch(e){return[]}};
+const loadList=k=>{try{const p=JSON.parse(localStorage.getItem(accountStoreKey(k))||"[]");return Array.isArray(p)?p.filter(i=>i&&typeof i.id==="string"&&typeof i.name==="string"&&Number.isFinite(i.amount)&&i.amount>0&&typeof i.date==="string"):[]}catch(e){return[]}};
 let plans=loadList("smartdyn_plans"),debts=loadList("smartdyn_debts"),roadDrawn=false,rt;
-const savePlans=()=>{try{localStorage.setItem("smartdyn_plans",JSON.stringify(plans));localStorage.setItem("smartdyn_debts",JSON.stringify(debts))}catch(e){}};
+const savePlans=()=>{try{localStorage.setItem(accountStoreKey("smartdyn_plans"),JSON.stringify(plans));localStorage.setItem(accountStoreKey("smartdyn_debts"),JSON.stringify(debts))}catch(e){}};
 const ymd=d=>d.toLocaleDateString("en-CA");
 const dayDiff=s=>Math.round((new Date(s+"T00:00:00")-new Date(ymd(new Date())+"T00:00:00"))/864e5);
 const shortDate=s=>new Date(s+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"});
@@ -719,12 +720,6 @@ $("debts").addEventListener("click",e=>{
  else if(rm&&confirm("Hapus tagihan ini tanpa mencatat pemasukan?")){debts=debts.filter(x=>x.id!==rm.dataset.rmdebt);savePlans();updateDashboard()}
 });
 
-function seedExample(){
- const a=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
- plans.push({id:uid(),name:"Youtube Premium",type:"expense",amount:85000,date:a(5),monthly:true},{id:uid(),name:"Netflix",type:"expense",amount:75000,date:a(11),monthly:true},{id:uid(),name:"Gaji",type:"income",amount:20000000,date:a(13),monthly:true});
- debts.push({id:uid(),name:"Rena",amount:500000,date:a(10)});
- savePlans();updateDashboard();
-}
 function planType(){const d=$("plan-type").value==="debt";$("plan-name-l").textContent=d?"Nama teman":"Nama";$("plan-name").placeholder=d?"Contoh: Rena":"Contoh: Netflix";$("plan-date-l").textContent=d?"Jatuh tempo":"Tanggal";$("plan-rep-l").style.display=d?"none":"flex"}
 function openPlan(t){$("plan-form").reset();$("plan-type").value=t||"expense";$("plan-date").value=ymd(new Date());planType();$("plan-modal").classList.add("show")}
 function closePlan(){$("plan-modal").classList.remove("show")}
@@ -741,12 +736,11 @@ addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(renderRoadmap,150)
 
 /* ===== 10 FITUR BARU ===== */
 const esc=escapeHTML,L=(a,b)=>S.lang==="en"?b:a;
-const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
-const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(accountStoreKey(k)));return v??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(accountStoreKey(k),JSON.stringify(v))}catch(e){}};
 let S=Object.assign({lang:"id",dark:false,hide:false},ld("smartdyn_prefs",{})),user="",curPage="dashboard",langUsed=S.lang==="en",askId=null;
-const DEFW=[["BRI","BRI","#1E3A8A","#fff"],["GoPay","GoPay","#14B8A6","#fff"],["Blu","Blu","#38BDF8","#fff"],["Jago","Jago","#FACC15","#000"],["SeaBank","SeaBank","#EF4444","#fff"],["Cash","💼","#E5E7EB","#000"],["Dana Darurat","🛟","#FBCFE8","#000"],["Tabungan","💰","#86EFAC","#000"]];
-let wallets=ld("smartdyn_wallets",null),goals=ld("smartdyn_goals",[]),bills=ld("smartdyn_bills",[]);
-if(!Array.isArray(wallets))wallets=DEFW.map(([name,t,bg,fg],i)=>({id:"w"+i,name,t,bg,fg,balance:0}));
+let wallets=ld("smartdyn_wallets",[]),goals=ld("smartdyn_goals",[]),bills=ld("smartdyn_bills",[]);
+if(!Array.isArray(wallets))wallets=[];
 if(!Array.isArray(goals))goals=[];if(!Array.isArray(bills))bills=[];
 const saveW=()=>{sv("smartdyn_wallets",wallets);sv("smartdyn_goals",goals);sv("smartdyn_bills",bills)};
 const ovShow=id=>$(id).classList.add("show"),closeOv=id=>$(id).classList.remove("show");
@@ -757,7 +751,7 @@ const num=id=>Number($(id).value);
 /* 1+2 login & judul */
 async function hashPw(p){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("smartdyn:"+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(unescape(encodeURIComponent("smartdyn:"+p)))}}
 function setTitle(){$("page-title").textContent=curPage==="dashboard"?"Hi, "+user:{transactions:"Riwayat Transaksi",analysis:"Analisis Keuangan",profile:"Profil"}[curPage]}
-function enter(name){user=name;$("login").classList.add("hide");$("av").textContent=name.charAt(0).toUpperCase();$("pname").textContent=name;setTitle();renderProfile();toast("Hi, "+name+"!")}
+function enter(name){user=name;loadAccountData();$("login").classList.add("hide");$("av").textContent=name.charAt(0).toUpperCase();$("pname").textContent=name;setTitle();renderProfile();toast("Hi, "+name+"!")}
 /* login ditangani oleh script login mandiri di atas */
 /* profil */
 const pfKey=()=>ld("smartdyn_session",""),pfAcc=()=>ld("smartdyn_accounts",[]).find(x=>x.k===pfKey());
@@ -824,7 +818,29 @@ fm("wal-form",()=>{const name=$("nw-name").value.trim(),b=num("nw-bal")||0;if(!n
 
 
 /* ===== Saku Bulan Ini (tersambung langsung ke Beranda) ===== */
-
+const SKM=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const SKCAT={"Belanja harian":"Tagihan","Lainnya":"Lainnya"};
+let SK=ld("dysaku_saku",null);
+const skMk=(name,amount,type,on)=>({id:uid(),name,amount,type:type||"expense",on:!!on});
+if(!SK||typeof SK!=="object"||!SK.months||typeof SK.months!=="object"){
+ const y=new Date().getFullYear();
+ SK={year:y,month:8,base:{},months:{}};
+}
+if(!SK.base||typeof SK.base!=="object")SK.base={};
+if(!SK.months||typeof SK.months!=="object")SK.months={};
+if(!Array.isArray(SK.months[SK.month]))SK.months[SK.month]=[];
+function loadAccountData(){
+ const readArray=(key,validator)=>{try{const v=JSON.parse(localStorage.getItem(accountStoreKey(key))||"[]");return Array.isArray(v)?(validator? v.filter(validator):v):[]}catch(e){return[]}};
+ transactions=readArray(KEY,i=>i&&typeof i.id==="string"&&typeof i.name==="string"&&["income","expense"].includes(i.type)&&Number.isFinite(i.amount)&&i.amount>0&&typeof i.category==="string"&&typeof i.date==="string");
+ plans=loadList("smartdyn_plans");debts=loadList("smartdyn_debts");
+ wallets=readArray("smartdyn_wallets");goals=readArray("smartdyn_goals");bills=readArray("smartdyn_bills");
+ SK=ld("dysaku_saku",null);
+ if(!SK||typeof SK!=="object"||!SK.months||typeof SK.months!=="object")SK={year:new Date().getFullYear(),month:8,base:{},months:{}};
+ if(!SK.base||typeof SK.base!=="object")SK.base={};
+ if(!SK.months||typeof SK.months!=="object")SK.months={};
+ if(!Array.isArray(SK.months[SK.month]))SK.months[SK.month]=[];
+ $("skSel").value=String(SK.month);
+}
 const skSave=()=>sv("dysaku_saku",SK);
 const skItems=()=>SK.months[SK.month]||(SK.months[SK.month]=[]);
 const skTxId=it=>"saku_"+it.id;
