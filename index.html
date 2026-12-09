@@ -624,7 +624,7 @@ function renderRoadmap(){
   const left=p.x<W/2,pos=left?`left:${p.x+24}px;max-width:${Math.max(120,W-p.x-34)}px`:`right:${W-p.x+24}px;max-width:${Math.max(120,p.x-34)}px`;
   const body=p.now?`<small>${longDate(ymd(new Date()))}</small><b>Hari ini</b><span>Saldo ${formatRupiah(calculateFinance().balance)}</span>${ev.length?"":'<span style="color:var(--mut);margin-top:4px">Belum ada jadwal 30 hari ke depan.</span>'}`
    :`<small>${longDate(p.date)}, ${p.n===0?"hari ini":p.n+" hari lagi"}</small><b>${escapeHTML(p.name)}</b><span class="amt ${p.type}">${p.type==="income"?"+":"-"}${formatRupiah(p.amount)}</span>${p.id?`<button class="del" data-plan="${escapeHTML(p.id)}" aria-label="Hapus jadwal">✕</button>`:""}`;
-  return `${p.now?`<div class="cat" style="left:${p.x}px;top:${p.y}px">🐱</div>`:`<div class="node ${p.type==="income"?"in":"out"}" style="left:${p.x}px;top:${p.y}px"></div>`}<div class="nl" style="top:${p.y}px;${pos}">${body}</div>`;
+  return `${p.now?`<div class="cat" style="left:${p.x}px;top:${p.y}px">💸</div>`:`<div class="node ${p.type==="income"?"in":"out"}" style="left:${p.x}px;top:${p.y}px"></div>`}<div class="nl" style="top:${p.y}px;${pos}">${body}</div>`;
  }).join("");
  const anim=!roadDrawn&&box.clientWidth>0;if(box.clientWidth>0)roadDrawn=true;
  box.style.height=H+"px";
