@@ -825,12 +825,12 @@ fm("wal-form",()=>{const name=$("nw-name").value.trim(),b=num("nw-bal")||0;if(!n
 
 /* ===== Saku Bulan Ini (tersambung langsung ke Beranda) ===== */
 const SKM=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-const SKCAT={:"Tagihan",:"Lainnya",:"Belanja Bulanan",:"Lainnya",:"Transportasi"};
+const SKCAT={"Belanja harian":"Tagihan","Lainnya"};
 let SK=ld("dysaku_saku",null);
 const skMk=(name,amount,type,on)=>({id:uid(),name,amount,type:type||"expense",on:!!on});
 if(!SK||typeof SK!=="object"||!SK.months){
-  const y=new Date().getFullYear();
-  SK={year:y,month:8,base:{},months:{}};
+ const y=new Date().getFullYear();
+ SK={year:y,month:8,base:{"8":0},months:{"8":[skMk("Belanja Harian",0,"expense",true),skMk("Transportasi",0),skMk("Internet HP",0)]}};
 }
 const skSave=()=>sv("dysaku_saku",SK);
 const skItems=()=>SK.months[SK.month]||(SK.months[SK.month]=[]);
