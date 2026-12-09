@@ -211,6 +211,12 @@ html[data-theme=dark] .node{border-color:var(--s1)}html[data-theme=dark] .road p
 .wc .rw b{display:inline;margin:0;font-size:12px;font-weight:700}
 .wc .rw .i b{color:var(--mint)}.wc .rw .o b{color:var(--red)}
 html[data-theme=dark] .wtot .wi0{background:#3A2330}
+.lockc{text-align:center}.lockc h2{margin:6px 0 14px;font-size:20px}
+.dots{display:flex;justify-content:center;gap:12px;margin:6px 0 10px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);transition:.15s}.dots i.on{background:var(--mint);border-color:var(--mint);transform:scale(1.1)}
+.lk-err{min-height:20px;color:var(--red);font-weight:700;font-size:13px;margin-bottom:6px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 6px}.pad button{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:16px 0;font-size:22px;font-weight:700;color:var(--text);transition:transform .1s}.pad button:active{transform:scale(.94);background:var(--line)}
+.shake{animation:shk .35s}@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pacts [hidden]{display:none}.prof .btn.sec{background:var(--s2);color:var(--text);border:1px solid var(--line)}.prof .btn.sec:hover{background:var(--line)}
 /* profile */
 .prof{display:flex;flex-direction:column;align-items:center;text-align:center;padding:32px 20px}
 .pav-wrap{position:relative;background:none;border-radius:50%;margin-bottom:16px}
@@ -237,45 +243,42 @@ html[data-theme=dark] .wtot .wi0{background:#3A2330}
 </style>
 </head>
 <body>
-<div class="login" id="login"><form class="lc" id="login-form"><div class="logo" style="margin-bottom:10px"><i>𝔇</i><div>Dy<span>Saku</span></div></div><h2>Masuk</h2><p class="mut">Akun baru dibuat otomatis kalau username belum ada.</p>
-<label for="lg-u">Username</label><input id="lg-u" autocomplete="username" maxlength="24" required>
-<label for="lg-p">Password</label><input id="lg-p" type="password" autocomplete="current-password" required>
-<button class="btn">Masuk</button></form></div>
+<div class="login hide" id="lock"><div class="lc lockc"><div class="logo" style="margin-bottom:10px"><i>𝔇</i><div>Dy<span>Saku</span></div></div><h2>Masukkan PIN</h2>
+<div class="dots" id="lk-dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="lk-err" id="lk-err" role="alert"></p>
+<div class="pad" id="lk-pad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="del" aria-label="Hapus">⌫</button><button type="button" data-k="0">0</button><span></span></div>
+<button type="button" class="btn" id="lk-go">Masuk</button></div></div>
 <script>
-/* Login mandiri: tetap jalan walau script utama bermasalah */
+/* Boot mandiri: (1) arahkan sesi ke akun yang sudah dibuat, tanpa login; (2) kunci PIN, terpisah dari username+password */
 (function(){
- var f=document.getElementById("login-form");if(!f)return;
- var busy=false;
- function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+ function g(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
  function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
  function T(a,b){try{return L(a,b)}catch(e){return a}}
- function note(m){try{toast(m)}catch(e){alert(m)}}
- async function sha(p){try{var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("smartdyn:"+p));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}catch(e){return null}}
- function fb(p){try{return btoa(unescape(encodeURIComponent("smartdyn:"+p)))}catch(e){return null}}
- f.addEventListener("submit",async function(e){
-  e.preventDefault();e.stopImmediatePropagation();
-  if(busy)return;busy=true;
+ var accs=g("smartdyn_accounts",[]);if(!Array.isArray(accs))accs=[];
+ var ses=g("smartdyn_session","");
+ if(accs.length&&accs[0]&&!accs.some(function(x){return x&&x.k===ses}))sv("smartdyn_session",accs[0].k);
+ function cy(t){var a=0xdeadbeef,b=0x41c6ce57,i,c;for(i=0;i<t.length;i++){c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(16)}
+ async function sha(t){try{var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}catch(e){return null}}
+ async function ph(pin,salt){var t="dysaku-pin:"+salt+":"+pin;return{s:await sha(t),f:cy(t)}}
+ window.hasPin=function(){var r=g("smartdyn_pin",null);return !!(r&&r.salt)};
+ window.pinCheck=async function(pin){var r=g("smartdyn_pin",null);if(!r)return true;var h=await ph(pin,r.salt);return(r.s&&h.s)?r.s===h.s:r.f===h.f};
+ window.pinSave=async function(pin){var salt=Math.random().toString(36).slice(2)+Date.now().toString(36),h=await ph(pin,salt);return sv("smartdyn_pin",{salt:salt,s:h.s,f:h.f})};
+ var lock=document.getElementById("lock"),dots=lock.querySelectorAll(".dots i"),err=document.getElementById("lk-err"),val="",busy=false;
+ function draw(){for(var i=0;i<6;i++)dots[i].className=i<val.length?"on":""}
+ window.lockApp=function(){if(!window.hasPin())return false;val="";err.textContent="";draw();lock.classList.remove("hide");return true};
+ function press(k){if(busy)return;err.textContent="";if(k==="del")val=val.slice(0,-1);else if(/^\d$/.test(k)&&val.length<6)val+=k;draw()}
+ async function go(){
+  if(busy)return;
+  if(val.length<6){err.textContent=T("Masukkan 6 angka PIN","Enter your 6-digit PIN");return}
+  busy=true;
   try{
-   var u=document.getElementById("lg-u").value.trim(),p=document.getElementById("lg-p").value,k=u.toLowerCase();
-   if(!u||p.length<4){note(T("Password minimal 4 karakter.","Password needs at least 4 characters."));return}
-   var accs=ld("smartdyn_accounts",[]);if(!Array.isArray(accs))accs=[];
-   var h1=await sha(p),h2=fb(p),main=h1||h2;
-   var a=accs.find(function(x){return x&&x.k===k});
-   var name;
-   if(!a){ /* username belum ada: buat akun baru otomatis */
-    accs.push({k:k,name:u,h:main});sv("smartdyn_accounts",accs);name=u;
-   }else if([h1,h2,p].indexOf(a.h)!==-1&&a.h!=null){ /* username ada: password cocok */
-    if(a.h!==main){a.h=main;sv("smartdyn_accounts",accs)}
-    name=a.name||u;
-   }else{note(T("Password salah.","Wrong password."));return}
-   sv("smartdyn_session",k);
-   try{if(typeof enter==="function")enter(name)}catch(err){console.error(err)}
-   document.getElementById("login").classList.add("hide");
-   try{if(typeof showPage==="function")showPage("dashboard")}catch(err){console.error(err)}
-   try{if(typeof updateDashboard==="function")updateDashboard()}catch(err){console.error(err)}
-  }catch(err){console.error(err);note(T("Gagal masuk, coba lagi.","Could not sign in, please try again."))}
-  finally{busy=false}
- });
+   if(await window.pinCheck(val)){lock.classList.add("hide");val="";draw()}
+   else{err.textContent=T("PIN Salah","Wrong PIN");val="";draw();var c=lock.firstElementChild;c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
+  }finally{busy=false}
+ }
+ document.getElementById("lk-pad").addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(b)press(b.getAttribute("data-k"))});
+ document.getElementById("lk-go").addEventListener("click",go);
+ document.addEventListener("keydown",function(e){if(lock.classList.contains("hide"))return;if(e.key==="Enter"){e.preventDefault();go()}else if(e.key==="Backspace")press("del");else if(/^\d$/.test(e.key))press(e.key)});
+ window.lockApp();
 })();
 </script>
 <div class="app">
@@ -362,7 +365,7 @@ html[data-theme=dark] .wtot .wi0{background:#3A2330}
    <input type="file" id="pav-file" accept="image/*" hidden>
    <h2 id="pname">Pengguna</h2>
    <p class="mut" id="pemail">Email belum diisi</p>
-   <div class="pacts"><button type="button" class="btn" id="pedit">Edit Profil</button><button type="button" class="btn dng" id="logout">Keluar</button></div>
+   <div class="pacts"><button type="button" class="btn" id="pnew">Buat Akun</button><button type="button" class="btn" id="pedit">Edit Profil</button><button type="button" class="btn sec" id="ppass">Ganti Password</button><button type="button" class="btn sec" id="ppin">Buat PIN</button><button type="button" class="btn dng" id="logout">Keluar</button></div>
   </div>
  </section>
  <footer class="foot">© <span id="yr"></span> DySaku</footer>
@@ -457,12 +460,21 @@ html[data-theme=dark] .wtot .wi0{background:#3A2330}
  </div>
 </div>
 <div class="ov" id="prof-modal"><div class="sheet"><div class="sh"><h2>Edit Profil</h2><button class="x" onclick="closeOv('prof-modal')" aria-label="Tutup">×</button></div>
-<form id="prof-form"><label for="pf-n">Nama</label><input id="pf-n" maxlength="24" required><label for="pf-e">Email</label><input id="pf-e" type="email" maxlength="60" placeholder="nama@email.com"><div class="acts"><button class="btn">Simpan</button></div></form></div></div>
+<form id="prof-form"><label for="pf-n">Username</label><input id="pf-n" maxlength="24" required><label for="pf-e">Email</label><input id="pf-e" type="email" maxlength="60" placeholder="nama@email.com"><div class="acts"><button class="btn">Simpan</button></div></form></div></div>
+<div class="ov" id="acc-modal"><div class="sheet"><div class="sh"><h2>Buat Akun</h2><button class="x" onclick="closeOv('acc-modal')" aria-label="Tutup">×</button></div>
+<p class="mut">Dibuat sekali saja. Username dipakai untuk sapaan “Hi, …” di Beranda.</p>
+<form id="acc-form"><label for="ac-u">Username</label><input id="ac-u" maxlength="24" autocomplete="off" required><label for="ac-p">Password</label><input id="ac-p" type="password" autocomplete="new-password" required><label for="ac-p2">Ulangi Password</label><input id="ac-p2" type="password" autocomplete="new-password" required><div class="acts"><button class="btn">Buat Akun</button></div></form></div></div>
+<div class="ov" id="pass-modal"><div class="sheet"><div class="sh"><h2>Ganti Password</h2><button class="x" onclick="closeOv('pass-modal')" aria-label="Tutup">×</button></div>
+<form id="pass-form"><label for="pw-o">Password Lama</label><input id="pw-o" type="password" autocomplete="current-password" required><label for="pw-n">Password Baru</label><input id="pw-n" type="password" autocomplete="new-password" required><label for="pw-n2">Ulangi Password Baru</label><input id="pw-n2" type="password" autocomplete="new-password" required><div class="acts"><button class="btn">Simpan</button></div></form></div></div>
+<div class="ov" id="pin-modal"><div class="sheet"><div class="sh"><h2 id="pn-t">Buat PIN</h2><button class="x" onclick="closeOv('pin-modal')" aria-label="Tutup">×</button></div>
+<p class="mut">PIN 6 angka. Hanya untuk membuka aplikasi, terpisah dari password.</p>
+<form id="pin-form"><div id="pn-old"><label for="pn-o">PIN Lama</label><input id="pn-o" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div><label for="pn-n">PIN Baru</label><input id="pn-n" type="password" inputmode="numeric" maxlength="6" autocomplete="off" required><label for="pn-n2">Ulangi PIN Baru</label><input id="pn-n2" type="password" inputmode="numeric" maxlength="6" autocomplete="off" required><div class="acts"><button class="btn">Simpan</button></div></form></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const accountStoreKey=k=>k+"_"+(localStorage.getItem("smartdyn_session")||"guest");
+const gld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},gsv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const KEY="DynSmart_transactions";
 let transactions=[],financeChart=null,categoryChart=null,shownBalance=0;
 try{const p=JSON.parse(localStorage.getItem(accountStoreKey(KEY))||"[]");if(Array.isArray(p))transactions=p.filter(i=>i&&typeof i.id==="string"&&typeof i.name==="string"&&["income","expense"].includes(i.type)&&Number.isFinite(i.amount)&&i.amount>0&&typeof i.category==="string"&&typeof i.date==="string")}catch(e){console.error(e)}
@@ -750,14 +762,14 @@ const num=id=>Number($(id).value);
 
 /* 1+2 login & judul */
 async function hashPw(p){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("smartdyn:"+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(unescape(encodeURIComponent("smartdyn:"+p)))}}
-function setTitle(){$("page-title").textContent=curPage==="dashboard"?"Hi, "+user:{transactions:"Riwayat Transaksi",analysis:"Analisis Keuangan",profile:"Profil"}[curPage]}
-function enter(name){user=name;loadAccountData();$("login").classList.add("hide");$("av").textContent=name.charAt(0).toUpperCase();$("pname").textContent=name;setTitle();renderProfile();toast("Hi, "+name+"!")}
+function setTitle(){$("page-title").textContent=curPage==="dashboard"?"Hi, "+(user||"Pengguna"):{transactions:"Riwayat Transaksi",analysis:"Analisis Keuangan",profile:"Profil"}[curPage]}
+function enter(name){user=name;setTitle();renderProfile()}
 /* login ditangani oleh script login mandiri di atas */
 /* profil */
-const pfKey=()=>ld("smartdyn_session",""),pfAcc=()=>ld("smartdyn_accounts",[]).find(x=>x.k===pfKey());
-function renderProfile(){const a=pfAcc(),ph=ld("smartdyn_photo_"+pfKey(),""),ok=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(ph),el=$("av");
+const pfKey=()=>gld("smartdyn_session",""),pfAcc=()=>{const a=gld("smartdyn_accounts",[]);return Array.isArray(a)?a.find(x=>x&&x.k===pfKey()):undefined};
+function renderProfile(){const a=pfAcc(),ph=gld("smartdyn_photo_"+pfKey(),""),ok=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(ph),el=$("av");
  $("pname").textContent=user||"Pengguna";$("pemail").textContent=(a&&a.email)||"Email belum diisi";
- el.textContent=ok?"":(user||"U").charAt(0).toUpperCase();el.style.backgroundImage=ok?`url("${ph}")`:""}
+ el.textContent=ok?"":(user||"U").charAt(0).toUpperCase();el.style.backgroundImage=ok?`url("${ph}")`:"";profBtns()}
 $("pav-btn").onclick=()=>$("pav-file").click();
 $("pav-file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const u=URL.createObjectURL(f),img=new Image();
  img.onload=()=>{URL.revokeObjectURL(u);const s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement("canvas");c.width=c.height=Math.min(300,s);
@@ -765,12 +777,12 @@ $("pav-file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)ret
   try{localStorage.setItem("smartdyn_photo_"+pfKey(),JSON.stringify(c.toDataURL("image/jpeg",.8)));renderProfile();toast(L("Foto profil diperbarui.","Profile photo updated."))}catch(err){toast(L("Gagal menyimpan foto.","Could not save photo."))}};
  img.onerror=()=>{URL.revokeObjectURL(u);toast(L("Foto tidak bisa dibaca.","Could not read photo."))};img.src=u};
 $("pedit").onclick=()=>{const a=pfAcc();$("pf-n").value=user;$("pf-e").value=(a&&a.email)||"";ovShow("prof-modal")};
-fm("prof-form",()=>{const n=$("pf-n").value.trim().slice(0,24),m=$("pf-e").value.trim(),accs=ld("smartdyn_accounts",[]),a=accs.find(x=>x.k===pfKey());if(!n||!a)return;
- a.name=n;a.email=m;sv("smartdyn_accounts",accs);user=n;setTitle();renderProfile();closeOv("prof-modal");toast(L("Profil diperbarui.","Profile updated."))});
+fm("prof-form",()=>{const n=$("pf-n").value.trim().slice(0,24),m=$("pf-e").value.trim(),accs=gld("smartdyn_accounts",[]),a=Array.isArray(accs)?accs.find(x=>x&&x.k===pfKey()):null;if(!n||!a)return;
+ a.name=n;a.email=m;gsv("smartdyn_accounts",accs);user=n;setTitle();renderProfile();closeOv("prof-modal");toast(L("Profil diperbarui.","Profile updated."))});
 $("bn-scan").onclick=()=>{openModal();$("scan-file").click()};
 $("yr").textContent=new Date().getFullYear();
-$("logout").addEventListener("click",()=>{try{localStorage.removeItem("smartdyn_session")}catch(e){}user="";$("login-form").reset();$("login").classList.remove("hide");$("chat").classList.remove("show");showPage("dashboard")});
-{const k=ld("smartdyn_session",""),a=ld("smartdyn_accounts",[]).find(x=>x.k===k);if(a){user=a.name;$("login").classList.add("hide");$("av").textContent=a.name.charAt(0).toUpperCase();$("pname").textContent=a.name;setTitle();renderProfile()}}
+$("logout").addEventListener("click",()=>{if(!window.lockApp||!window.lockApp()){toast(L("Buat PIN dulu supaya aplikasi bisa dikunci.","Create a PIN first so the app can be locked."));return}$("chat").classList.remove("show");showPage("dashboard")});
+{const a=pfAcc();if(a)user=a.name;setTitle();renderProfile()}
 
 /* 5 hide, 7 tema, 6 bahasa */
 function applyPrefs(){document.documentElement.dataset.theme=S.dark?"dark":"light";$("b-theme").textContent=S.dark?"☀️":"🌙";$("b-eye").textContent=S.hide?"🙈":"👁️";$("b-lang").textContent=S.lang.toUpperCase()}
@@ -952,6 +964,44 @@ function bot(q){q=q.toLowerCase();const f=calculateFinance(),c=getCategoryTotals
 const say=(t,c)=>{const d=document.createElement("div");d.className="m "+c;d.textContent=t;$("cm").appendChild(d);$("cm").scrollTop=1e9};
 function toggleChat(){const c=$("chat");c.classList.toggle("show");if(c.classList.contains("show")&&!$("cm").children.length)say(L("Halo "+(user||"")+"! Aku DynBot. Tanya apa saja soal keuanganmu.","Hi "+(user||"")+"! I’m DynBot. Ask me about your finances."),"b");if(c.classList.contains("show"))$("ci").focus()}
 fm("cf",()=>{const q=$("ci").value.trim();if(!q)return;say(q,"u");$("ci").value="";setTimeout(()=>say(bot(q),"b"),250)});
+
+/* ===== AKUN (dibuat 1x) dan PIN (terpisah) ===== */
+Object.assign(D,{"Buat Akun":"Create Account","Ganti Password":"Change Password","Buat PIN":"Create PIN","Ganti PIN":"Change PIN","Password":"Password","Ulangi Password":"Repeat Password","Password Lama":"Current Password","Password Baru":"New Password","Ulangi Password Baru":"Repeat New Password","PIN Lama":"Current PIN","PIN Baru":"New PIN","Ulangi PIN Baru":"Repeat New PIN","Masukkan PIN":"Enter PIN","Dibuat sekali saja. Username dipakai untuk sapaan “Hi, …” di Beranda.":"Created only once. The username is used for the “Hi, …” greeting on Home.","PIN 6 angka. Hanya untuk membuka aplikasi, terpisah dari password.":"6-digit PIN. Only used to unlock the app, separate from your password."});
+function profBtns(){const has=!!pfAcc(),pin=!!(window.hasPin&&window.hasPin());
+ $("pnew").hidden=has;$("pedit").hidden=!has;$("ppass").hidden=!has;$("ppin").textContent=pin?"Ganti PIN":"Buat PIN"}
+const oldPwCandidates=async p=>[await hashPw(p),(()=>{try{return btoa(unescape(encodeURIComponent("smartdyn:"+p)))}catch(e){return null}})(),p];
+$("pnew").onclick=()=>{$("acc-form").reset();ovShow("acc-modal")};
+fm("acc-form",async()=>{
+ if(pfAcc()){closeOv("acc-modal");return}
+ const u=$("ac-u").value.trim().slice(0,24),p=$("ac-p").value,p2=$("ac-p2").value,k=u.toLowerCase();
+ if(!u||p.length<4){toast(L("Username wajib diisi, password minimal 4 karakter.","Username is required, password needs at least 4 characters."));return}
+ if(p!==p2){toast(L("Password tidak sama.","Passwords don’t match."));return}
+ const h=await hashPw(p),raw=JSON.stringify(k),guest=[];
+ gsv("smartdyn_accounts",[{k,name:u,h}]);
+ for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.endsWith("_guest"))guest.push(key)}
+ guest.forEach(key=>{const nk=key.slice(0,-6)+"_"+raw;if(localStorage.getItem(nk)===null)localStorage.setItem(nk,localStorage.getItem(key))});
+ const gp=gld("smartdyn_photo_","");if(gp&&gld("smartdyn_photo_"+k,"")==="")gsv("smartdyn_photo_"+k,gp);
+ gsv("smartdyn_session",k);
+ loadAccountData();S=Object.assign({lang:"id",dark:false,hide:false},ld("smartdyn_prefs",{}));langUsed=S.lang==="en";applyPrefs();
+ user=u;setTitle();renderProfile();updateDashboard();applyLang();closeOv("acc-modal");toast(L("Akun dibuat. Hi, "+u+"!","Account created. Hi, "+u+"!"))});
+$("ppass").onclick=()=>{$("pass-form").reset();ovShow("pass-modal")};
+fm("pass-form",async()=>{
+ const accs=gld("smartdyn_accounts",[]),a=Array.isArray(accs)?accs.find(x=>x&&x.k===pfKey()):null;if(!a)return;
+ const o=$("pw-o").value,n=$("pw-n").value,n2=$("pw-n2").value;
+ if(a.h==null||!(await oldPwCandidates(o)).includes(a.h)){toast(L("Password lama salah.","Current password is wrong."));return}
+ if(n.length<4){toast(L("Password baru minimal 4 karakter.","New password needs at least 4 characters."));return}
+ if(n!==n2){toast(L("Password baru tidak sama.","New passwords don’t match."));return}
+ a.h=await hashPw(n);gsv("smartdyn_accounts",accs);closeOv("pass-modal");toast(L("Password diganti.","Password changed."))});
+["pn-o","pn-n","pn-n2"].forEach(id=>$(id).addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6)}));
+$("ppin").onclick=()=>{const has=window.hasPin();$("pin-form").reset();$("pn-old").style.display=has?"":"none";$("pn-o").required=has;$("pn-t").textContent=has?"Ganti PIN":"Buat PIN";ovShow("pin-modal")};
+fm("pin-form",async()=>{
+ const has=window.hasPin(),o=$("pn-o").value,n=$("pn-n").value,n2=$("pn-n2").value;
+ if(has&&!(await window.pinCheck(o))){toast(L("PIN lama salah.","Current PIN is wrong."));return}
+ if(!/^\d{6}$/.test(n)){toast(L("PIN harus 6 angka.","PIN must be 6 digits."));return}
+ if(n!==n2){toast(L("PIN baru tidak sama.","New PINs don’t match."));return}
+ if(await window.pinSave(n)){profBtns();closeOv("pin-modal");toast(has?L("PIN diganti.","PIN changed."):L("PIN dibuat. Aplikasi akan meminta PIN setiap dibuka.","PIN created. The app will ask for it every time it opens."))}
+ else toast(L("Gagal menyimpan PIN.","Could not save PIN."))});
+profBtns();
 
 applyPrefs();applyLang();
 updateDashboard();
