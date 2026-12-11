@@ -1069,48 +1069,6 @@ const say=(t,c)=>{const d=document.createElement("div");d.className="m "+c;d.tex
 function toggleChat(){const c=$("chat");c.classList.toggle("show");if(c.classList.contains("show")&&!$("cm").children.length)say(L("Halo "+(user||"")+"! Aku DynBot. Tanya apa saja soal keuanganmu.","Hi "+(user||"")+"! I’m DynBot. Ask me about your finances."),"b");if(c.classList.contains("show"))$("ci").focus()}
 fm("cf",()=>{const q=$("ci").value.trim();if(!q)return;say(q,"u");$("ci").value="";setTimeout(()=>say(bot(q),"b"),250)});
 
-/* ===== AKUN (dibuat 1x) dan PIN (terpisah) ===== */
-Object.assign(D,{"Buat Akun":"Create Account","Ganti Password":"Change Password","Buat PIN":"Create PIN","Ganti PIN":"Change PIN","Password":"Password","Ulangi Password":"Repeat Password","Password Lama":"Current Password","Password Baru":"New Password","Ulangi Password Baru":"Repeat New Password","PIN Lama":"Current PIN","PIN Baru":"New PIN","Ulangi PIN Baru":"Repeat New PIN","Masukkan PIN":"Enter PIN","Dibuat sekali saja. Username dipakai untuk sapaan “Hi, …” di Beranda.":"Created only once. The username is used for the “Hi, …” greeting on Home.","PIN 6 angka. Hanya untuk membuka aplikasi, terpisah dari password.":"6-digit PIN. Only used to unlock the app, separate from your password."});
-function profBtns(){const has=!!pfAcc(),pin=!!(window.hasPin&&window.hasPin());
- $("pnew").hidden=has;$("pedit").hidden=!has;$("ppass").hidden=!has;$("ppin").textContent=pin?"Ganti PIN":"Buat PIN"}
-const oldPwCandidates=async p=>[await hashPw(p),(()=>{try{return btoa(unescape(encodeURIComponent("smartdyn:"+p)))}catch(e){return null}})(),p];
-$("pnew").onclick=()=>{$("acc-form").reset();ovShow("acc-modal")};
-fm("acc-form",async()=>{
- if(pfAcc()){closeOv("acc-modal");return}
- const u=$("ac-u").value.trim().slice(0,24),p=$("ac-p").value,p2=$("ac-p2").value,k=u.toLowerCase();
- if(!u||p.length<4){toast(L("Username wajib diisi, password minimal 4 karakter.","Username is required, password needs at least 4 characters."));return}
- if(p!==p2){toast(L("Password tidak sama.","Passwords don’t match."));return}
- const h=await hashPw(p),raw=JSON.stringify(k),guest=[];
- gsv("smartdyn_accounts",[{k,name:u,h}]);
- for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.endsWith("_guest"))guest.push(key)}
- guest.forEach(key=>{const nk=key.slice(0,-6)+"_"+raw;if(localStorage.getItem(nk)===null)localStorage.setItem(nk,localStorage.getItem(key))});
- const gp=gld("smartdyn_photo_","");if(gp&&gld("smartdyn_photo_"+k,"")==="")gsv("smartdyn_photo_"+k,gp);
- gsv("smartdyn_session",k);
- loadAccountData();S=Object.assign({lang:"id",dark:false,hide:false},ld("smartdyn_prefs",{}));langUsed=S.lang==="en";applyPrefs();
- user=u;setTitle();renderProfile();updateDashboard();applyLang();closeOv("acc-modal");toast(L("Akun dibuat. Hi, "+u+"!","Account created. Hi, "+u+"!"))});
-$("ppass").onclick=()=>{$("pass-form").reset();ovShow("pass-modal")};
-fm("pass-form",async()=>{
- const accs=gld("smartdyn_accounts",[]),a=Array.isArray(accs)?accs.find(x=>x&&x.k===pfKey()):null;if(!a)return;
- const o=$("pw-o").value,n=$("pw-n").value,n2=$("pw-n2").value;
- if(a.h==null||!(await oldPwCandidates(o)).includes(a.h)){toast(L("Password lama salah.","Current password is wrong."));return}
- if(n.length<4){toast(L("Password baru minimal 4 karakter.","New password needs at least 4 characters."));return}
- if(n!==n2){toast(L("Password baru tidak sama.","New passwords don’t match."));return}
- a.h=await hashPw(n);gsv("smartdyn_accounts",accs);closeOv("pass-modal");toast(L("Password diganti.","Password changed."))});
-["pn-o","pn-n","pn-n2"].forEach(id=>$(id).addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6)}));
-$("ppin").onclick=()=>{const has=window.hasPin();$("pin-form").reset();$("pn-old").style.display=has?"":"none";$("pn-o").required=has;$("pn-t").textContent=has?"Ganti PIN":"Buat PIN";ovShow("pin-modal")};
-fm("pin-form",async()=>{
- const has=window.hasPin(),o=$("pn-o").value,n=$("pn-n").value,n2=$("pn-n2").value;
- if(has&&!(await window.pinCheck(o))){toast(L("PIN lama salah.","Current PIN is wrong."));return}
- if(!/^\d{6}$/.test(n)){toast(L("PIN harus 6 angka.","PIN must be 6 digits."));return}
- if(n!==n2){toast(L("PIN baru tidak sama.","New PINs don’t match."));return}
- if(await window.pinSave(n)){profBtns();closeOv("pin-modal");toast(has?L("PIN diganti.","PIN changed."):L("PIN dibuat. Aplikasi akan meminta PIN setiap dibuka.","PIN created. The app will ask for it every time it opens."))}
- else toast(L("Gagal menyimpan PIN.","Could not save PIN."))});
-profBtns();
-
-Object.assign(D,{"Ulangi PIN":"Repeat PIN","Buat PIN Baru":"Create New PIN","6 angka untuk membuka aplikasi":"6 digits to unlock the app","Ketik PIN yang sama":"Type the same PIN","Buat Kode Cadangan":"Create Backup Code","Ulangi Kode Cadangan":"Repeat Backup Code","4 angka untuk jaga-jaga kalau lupa PIN":"4 digits in case you forget your PIN","Ketik 4 angka yang sama":"Type the same 4 digits","Lanjut":"Next","Hapus":"Delete","Lupa PIN?":"Forgot PIN?","Pertanyaan Keamanan":"Security Question","Siapa nama panggilanmu?":"What’s your nickname?","Dipakai kalau kamu lupa PIN":"Used if you forget your PIN","Pilih cara pemulihan":"Choose a recovery method","Jawab Pertanyaan Keamanan":"Answer the Security Question","A. Jawab Pertanyaan Keamanan":"A. Answer the Security Question","B. Masukkan Kode Cadangan 4 digit":"B. Enter the 4-digit Backup Code","Masukkan Kode Cadangan 4 digit":"Enter the 4-digit Backup Code","Kode Cadangan":"Backup Code","Lupa keduanya?":"Forgot both?","Hapus Data & Mulai Lagi":"Delete Data & Start Over","Kembali":"Back","Pemulihan belum disiapkan di perangkat ini.":"Recovery isn’t set up on this device."});
-if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-applyPrefs();applyLang();
-updateDashboard();
 </script>
 </body>
 </html>
